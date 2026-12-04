@@ -280,13 +280,13 @@ returns FHIR.Extension:
     "value": FHIR.canonical {
       "value":
         case
-          when priorAuthRequiredValue in { 'auth-needed', 'conditional' } then
+          when StartsWith(requestRefString, 'CommunicationRequest/') then
+            'http://example.org/fhir/PlanDefinition/not-applicable' 
+          else if priorAuthRequiredValue in { 'auth-needed', 'conditional' } then
             Coalesce(
               QuestionnaireRouter.GetAdaptiveQuestionnairePlanDefinition(procedureCode),
               'http://example.org/fhir/PlanDefinition/questionnaire-not-found'
             )
-          else if StartsWith(requestRefString, 'CommunicationRequest/') then
-            'http://example.org/fhir/PlanDefinition/not-applicable' 
           else 
             'http://example.org/fhir/PlanDefinition/not-applicable'
         end
