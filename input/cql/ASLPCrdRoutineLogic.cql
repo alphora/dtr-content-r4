@@ -26,7 +26,7 @@ define function "Qualification"(requestItem Choice<FHIR.NutritionOrder, FHIR.Ser
 define function "Detail Qualification"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):
   if requestItem is FHIR.CommunicationRequest then 
     if RH."ReturnBillingExtensionValueFor"(requestItem) is not null then
-      'Order is covered. No prior auth is required for: ' + FHIRHelpers.ToString(First((RH."ReturnBillingExtensionValueFor"(requestItem)).coding).display)
+      'Order is covered. No prior auth is required for: ' + FHIRHelpers.ToString((First(RH."ReturnBillingExtensionValueFor"(requestItem).coding)).display)
     else 
       'Order is covered. No prior auth is required for: ' + FHIRHelpers.ToString((First(Ctx.GetCode(requestItem).coding)).display)
   else

@@ -81,16 +81,21 @@ returns FHIR.CodeableConcept:
         return v
     )
   else if requestItem is FHIR.CommunicationRequest then
-    from ((requestItem as FHIR.CommunicationRequest).payload) P 
-    return
-      from (P.extension) OuterExt 
-        where OuterExt.url is not null
-        and exists (OuterExt.extension as List<FHIR.Extension>)
-      return 
-        from (OuterExt.extension as List<FHIR.Extension>) InnerExt
-          where (InnerExt as FHIR.Extension).url.value = 'http://hl7.org/fhir/us/davinci-crd/StructureDefinition/ext-billing-options' 
-        return 
-          (InnerExt as FHIR.Extension).value as FHIR.CodeableConcept
+    First(
+      flatten(
+        ((requestItem as FHIR.CommunicationRequest).payload) P
+          return flatten(
+            (P.extension) OuterExt
+              return 
+                ((OuterExt.value as FHIR.CodeableConcept).extension) Ext
+                  where Ext.url.value in {
+                    'http://hl7.org/fhir/us/davinci-crd/StructureDefinition/ext-billing-options',
+                    'https://smiledigitalhealth.com/priorauth/extension-BillingOptions'
+                  }
+                  return Ext.value as FHIR.CodeableConcept
+          )
+      )
+    )   
   else if requestItem is FHIR.Appointment then
     BillingExtensionValue((requestItem as FHIR.Appointment).extension)
   else if requestItem is FHIR.Task then
