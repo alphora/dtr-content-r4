@@ -142,11 +142,12 @@ define function GetResourceType(r Choice<FHIR.NutritionOrder, FHIR.ServiceReques
 
 define function "System Generated Id"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):
   Coalesce(
-    (First(
-      requestItem.extension E
-        where E.url = 'https://smiledigitalhealth.com/priorauth/smile-crd-assertion-id'
-        return E
-    )).value as FHIR.string,
+    FHIRHelpers.ToString(
+      (First(
+        requestItem.extension E
+          where E.url = 'https://smiledigitalhealth.com/priorauth/smile-crd-assertion-id'
+      ).value as FHIR.string)
+    ),
     "Request Id"
   )
 
@@ -226,11 +227,11 @@ returns FHIR.CodeableConcept:
       (item as FHIR.DeviceRequest).code as FHIR.CodeableConcept
     else if (item as FHIR.DeviceRequest).code is FHIR.Reference then
       if exists ([Device]) then
-        from [Device] D
-            where ((item as FHIR.DeviceRequest).code as FHIR.Reference).reference = 'Device/' + D.id
-            or ((item as FHIR.DeviceRequest).code as FHIR.Reference).reference = 'Device/' + FHIRHelpers.ToString(D.id)
-            // or D.id in ref.reference
-        return D.type
+        First(
+          [Device] D
+            where FHIRHelpers.ToString(((item as FHIR.DeviceRequest).code as FHIR.Reference).reference) = 'Device/' + FHIRHelpers.ToString(D.id)
+            return D.type
+        )
       else
         null as FHIR.CodeableConcept
       // ([Device: id ~ ((item as FHIR.DeviceRequest).code as FHIR.Reference).reference]).type
@@ -240,9 +241,11 @@ returns FHIR.CodeableConcept:
     if (item as FHIR.NutritionOrder).enteralFormula.baseFormulaType is FHIR.CodeableConcept then 
       (item as FHIR.NutritionOrder).enteralFormula.baseFormulaType as FHIR.CodeableConcept
     else if exists ((item as FHIR.NutritionOrder).supplement) then
-      from ((item as FHIR.NutritionOrder).supplement) S
-        where (S.type) is not null
-      return S.type
+      First(
+        from ((item as FHIR.NutritionOrder).supplement) S
+          where S.type is not null
+        return S.type
+      )
     else if ((item as FHIR.NutritionOrder).oralDiet) is not null 
       and exists ((item as FHIR.NutritionOrder).oralDiet.type) then
       First((item as FHIR.NutritionOrder).oralDiet.type)
@@ -267,9 +270,11 @@ returns FHIR.CodeableConcept:
     else 
       null as FHIR.CodeableConcept
   else if (item is FHIR.VisionPrescription) then 
-    if (exists ((item as FHIR.VisionPrescription).lensSpecification) LS 
-      where exists ((LS.extension) E 
-        where E.url = 'http://hl7.org/fhir/us/davinci-crd/StructureDefinition/ext-billing-options'
+    if (exists (
+      ((item as FHIR.VisionPrescription).lensSpecification) LS
+        where exists (LS.extension E 
+          where E.url = 'http://hl7.org/fhir/us/davinci-crd/StructureDefinition/ext-billing-options'
+        )
       )
     ) then 
         First(
@@ -281,20 +286,23 @@ returns FHIR.CodeableConcept:
           )
             where billingExt is not null
           return billingExt.value as FHIR.CodeableConcept
-        )         
-    else if exists ((item as FHIR.VisionPrescription).lensSpecification) LS
-      where not exists ((LS.extension) E 
-        where E.url = 'http://hl7.org/fhir/us/davinci-crd/StructureDefinition/ext-billing-options'
-      ) then
-          First(
-            from ((item as FHIR.VisionPrescription).lensSpecification) LS 
-              where exists ((LS.extension) E 
-                where E.url = 'http://hl7.org/fhir/us/davinci-crd/StructureDefinition/ext-billing-options'
-              )
-              and LS.product is not null
-            return 
-              LS.product
+        )  
+    else if exists (
+      ((item as FHIR.VisionPrescription).lensSpecification) LS
+        where not exists (
+          LS.extension E
+            where E.url = 'http://hl7.org/fhir/us/davinci-crd/StructureDefinition/ext-billing-options'
+        )
+    ) then
+      First(
+        from ((item as FHIR.VisionPrescription).lensSpecification) LS
+          where not exists (
+            LS.extension E
+              where E.url = 'http://hl7.org/fhir/us/davinci-crd/StructureDefinition/ext-billing-options'
           )
+          and LS.product is not null
+        return LS.product
+      )       
     else
       null as FHIR.CodeableConcept
   else if (item is FHIR.Appointment) then 
@@ -331,6 +339,8 @@ returns FHIR.CodeableConcept:
       null as FHIR.CodeableConcept
   else if (item is FHIR.Task) then 
     (item as FHIR.Task).code
+  else if (item is FHIR.CommunicationRequest) then
+    GetCodeableConceptForCommunicationRequest(item as FHIR.CommunicationRequest)
   else null as FHIR.CodeableConcept
 
 define function GetRequester(item Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>)
@@ -418,17 +428,17 @@ define function ToRefString(r Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, F
 define function GetOrdersFromDraftOrders(list List<System.String>):
   "Service Request Item List" S 
     where exists ((list) L
-      where Split(L, '/').last() = S.id.value
+      where Last(Split(L, '/')) = S.id.value
     )
 
 define function TaskReferencesDispatchedOrder(T FHIR.Task):
   exists (("dispatchedOrders") D
     where 
       (T.focus is not null 
-        and Split(FHIRHelpers.ToString(T.focus.reference), '/').last() = Split(D, '/').last()
+        and Last(Split(FHIRHelpers.ToString(T.focus.reference), '/')) = Last(Split(D, '/'))
       )
       or exists ((T.basedOn) B 
-        where Split(FHIRHelpers.ToString(B.reference), '/').last() = Split(D, '/').last()
+        where Last(Split(FHIRHelpers.ToString(B.reference), '/')) = Last(Split(D, '/'))
       )
   )
 

@@ -14,6 +14,7 @@ include ASLPCrdContextValidationLogic version '0.1.0' called ContextValidation
 include ASLPCrdEvaluationLogic version '0.1.0' called Evaluation
 include QuestionnaireRouter version '0.1.0' called Router
 include ASLPCrdAppointmentWarningsLogic version '0.1.0' called AppointmentWarnings
+include ASLPResourceHelpers version '0.1.0' called RH
 include hl7.fhir.uv.cql.FHIRHelpers version '4.0.1'
 
 codesystem "AdjudicationOutcomes": 'https://codesystem.x12.org/005010/306' 
@@ -90,7 +91,7 @@ define function "CRD Matrix"(requestItem Choice<FHIR.NutritionOrder, FHIR.Servic
       "PriorAuthNeeded": 'no-auth', 
       "DetailCode": 'no-auth', 
       "DetailText": Routine."Detail Text", 
-      "DetailQualification": Routine."Detail Qualification",
+      "DetailQualification": Routine."Detail Qualification"(requestItem),
       "DetailDebugging": if "DebuggingEnabled" then Routine."Detail Debugging" else 'Debugging disabled',
       "DetailValue": 'info'
     },
@@ -241,10 +242,10 @@ define function GetCrdResult(requestItem Choice<FHIR.NutritionOrder, FHIR.Servic
   //   "CRD Matrix"(requestItem)."CRD-3_2b"
   else if (GoldCard."Is OrderGoldStatus") then
     "CRD Matrix"(requestItem)."CRD-4"
-  else if (Routine."Is Routine"(requestItem)) then
-    "CRD Matrix"(requestItem)."CRD-7"
   else if (requestItem is FHIR.CommunicationRequest) then
     GetCrdResultCommunicationRequest(requestItem)
+  else if (Routine."Is Routine"(requestItem)) then
+    "CRD Matrix"(requestItem)."CRD-7"
   else if (requestItem is FHIR.Appointment) then
     GetCrdResultAppointment(requestItem)
   else if (requestItem is FHIR.MedicationRequest) then
@@ -255,7 +256,7 @@ define function GetCrdResult(requestItem Choice<FHIR.NutritionOrder, FHIR.Servic
     "CRD Matrix"(requestItem)."CRD-UnexpectedError"
 
 define function GetCrdResultCommunicationRequest(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):
-    "CRD Matrix"(requestItem)."CRD-7"
+  "CRD Matrix"(requestItem)."CRD-7"
 
 define function GetCrdResultAppointment(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):
   if not "Passes Coverage Checks for appointment-book" then
@@ -291,7 +292,7 @@ define function GetCrdResultAppointment(requestItem Choice<FHIR.NutritionOrder, 
     "CRD Matrix"(requestItem)."CRD-7"
 
 define function GetCrdResultMedicationRequest(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):
-  if BillingOptionExtensionPresent(requestItem) then 
+  if RH.BillingOptionExtensionPresent(requestItem) then 
     if (PriorAuthList."Is OnPriorAuthList"(requestItem)
       or exists ((Ctx.GetCode(requestItem).coding) c 
         where c in "Sleep Study Procedure"
@@ -331,45 +332,6 @@ define function GetCrdResultMedicationRequest(requestItem Choice<FHIR.NutritionO
   else 
     "CRD Matrix"(requestItem)."CRD-6"
     // "CRD Matrix"(requestItem)."CRD-UnexpectedError"
-
-define function hasBillingExtension(exts List<FHIR.Extension>) returns System.Boolean:
-  exists(
-    exts E 
-      where E.url = 'http://hl7.org/fhir/us/davinci-crd/StructureDefinition/ext-billing-options'
-  )
-
-define function BillingOptionExtensionPresent(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):
-  if requestItem is FHIR.MedicationRequest then 
-    ((requestItem as FHIR.MedicationRequest).medication) is FHIR.CodeableConcept
-    and hasBillingExtension(((requestItem as FHIR.MedicationRequest).medication as FHIR.CodeableConcept).extension)
-  else if requestItem is FHIR.VisionPrescription then 
-    exists (((requestItem as FHIR.VisionPrescription).lensSpecification) LS 
-      where hasBillingExtension(LS.extension)
-    )
-  else if requestItem is FHIR.ServiceRequest then 
-    hasBillingExtension((requestItem as FHIR.ServiceRequest).extension)
-  else if requestItem is FHIR.NutritionOrder then 
-    hasBillingExtension((requestItem as FHIR.NutritionOrder).oralDiet.extension)
-    or hasBillingExtension((requestItem as FHIR.NutritionOrder).enteralFormula.extension)
-    or exists (
-      ((requestItem as FHIR.NutritionOrder).supplement) S
-        where hasBillingExtension(S.extension)
-    )
-  else if requestItem is FHIR.DeviceRequest then
-    hasBillingExtension((requestItem as FHIR.DeviceRequest).extension)
-  else if requestItem is FHIR.CommunicationRequest then 
-    hasBillingExtension((requestItem as FHIR.CommunicationRequest).extension)
-    or exists (((requestItem as FHIR.CommunicationRequest).payload) P
-      where hasBillingExtension(P.extension)
-    )
-  else if requestItem is FHIR.Appointment then 
-    hasBillingExtension((requestItem as FHIR.Appointment).extension)
-  else if requestItem is FHIR.Task then 
-    hasBillingExtension((requestItem as FHIR.Task).extension)
-    or exists (((requestItem as FHIR.Task).input) I
-      where hasBillingExtension(I.extension)
-    )
-  else null
 
 define function GetCrdResultOther(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):
   if (PriorAuthList."Is OnPriorAuthList"(requestItem)) then
