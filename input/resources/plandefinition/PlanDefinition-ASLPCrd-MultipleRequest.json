@@ -1655,7 +1655,7 @@
       "valueString": "ExtensionPriorAuthNeeded"
     }, {
       "url": "statement",
-      "valueString": "define function ExtensionPriorAuthNeeded(coverageIdValue System.String, coveredValue System.String, priorAuthRequiredValue System.String, coverageAssertionIdValue System.String, requestRefString System.String, serviceRequestCode System.Code, detailCodeValue System.String, detailTextValue System.String, qualificationValue System.String, warningOrInfoValue System.String)\nreturns FHIR.Extension:\n  FHIR.Extension {\n    \"url\": FHIR.uri { \"value\": 'http://hl7.org/fhir/us/davinci-crd/StructureDefinition/ext-coverage-information' },\n    \"extension\": (Flatten({ \n      // payer coverage\n      { \"CoverageExtension\"(coverageIdValue) },\n\n      // expiry date after which assertion is no longer valid \n      { \"ExpiryDateExtension\"(coverageIdValue) },\n\n      // 'covered', 'not-covered', or 'conditional' (https://build.fhir.org/ig/HL7/davinci-crd/ValueSet-coverageInfo.html)\n      { \"CoveredExtension\"(coveredValue) },\n\n      // 'auth-needed', 'no-auth', or 'conditional' (https://build.fhir.org/ig/HL7/davinci-crd/ValueSet-coveragePaDetail.html)\n      { \"PriorAuthNeededExtension\"(priorAuthRequiredValue) },\n\n      // system generated id\n      { \"CoverageAssertionIdExtension\"(coverageAssertionIdValue) },\n\n      // today's date\n      { \"TodaysDateExtension\"() },\n\n      // may be omitted if no matching ValueSet code exists\n      { \"ReasonExtension\"(qualificationValue, serviceRequestCode) },\n\n      // Required to be populated whenever one or more of covered, pa-needed, or doc-needed is set to conditional\n      \"InfoNeeded\"(detailTextValue, qualificationValue),\n\n      // service request id\n      { \"DependencyExtension\"(requestRefString) },\n\n      // detail code, warning or info, and qualification\n      // mandatory category for classification of coverage guidance items\n      { \"DetailExtension\"(detailCodeValue, detailTextValue, qualificationValue, warningOrInfoValue) },\n\n      // Indicates the service or procedure code under evaluation\n      { \"BillingCode\"(serviceRequestCode, requestRefString) },\n\n      // Always 'admin' and 'clinical'\n      // 'admin', 'clinical', 'both', or 'conditional' (https://hl7.org/fhir/us/davinci-crd/ValueSet-AdditionalDocumentation.html)\n      // \"DocNeeded\"('admin'),\n      // \"DocNeeded\"('clinical'),\n      \"DocNeeded\"(priorAuthRequiredValue),\n\n      // Purpose of requested documentation\n      { \"DocPurpose\"(priorAuthRequiredValue) },\n\n      // questionnaire canonical extension based on the service request code\n      // requires a valueset per canonical questionnaire\n      { \"QuestionnaireExtension\"(priorAuthRequiredValue, serviceRequestCode, requestRefString) }\n\n    })) Ext \n      where Ext is not null\n  }"
+      "valueString": "define function ExtensionPriorAuthNeeded(coverageIdValue System.String, coveredValue System.String, priorAuthRequiredValue System.String, coverageAssertionIdValue System.String, requestRefString System.String, serviceRequestCode System.Code, detailCodeValue System.String, detailTextValue System.String, qualificationValue System.String, warningOrInfoValue System.String)\nreturns FHIR.Extension:\n  FHIR.Extension {\n    \"url\": FHIR.uri { \"value\": 'http://hl7.org/fhir/us/davinci-crd/StructureDefinition/ext-coverage-information' },\n    \"extension\": (Flatten({ \n      // payer coverage\n      { \"CoverageExtension\"(coverageIdValue) },\n\n      // expiry date after which assertion is no longer valid \n      { \"ExpiryDateExtension\"(coverageIdValue) },\n\n      // 'covered', 'not-covered', or 'conditional' (https://build.fhir.org/ig/HL7/davinci-crd/ValueSet-coverageInfo.html)\n      { \"CoveredExtension\"(coveredValue) },\n\n      // 'auth-needed', 'no-auth', or 'conditional' (https://build.fhir.org/ig/HL7/davinci-crd/ValueSet-coveragePaDetail.html)\n      { \"PriorAuthNeededExtension\"(priorAuthRequiredValue) },\n\n      // system generated id\n      { \"CoverageAssertionIdExtension\"(coverageAssertionIdValue) },\n\n      // today's date\n      { \"TodaysDateExtension\"() },\n\n      // may be omitted if no matching ValueSet code exists\n      { \"ReasonExtension\"(qualificationValue, serviceRequestCode) },\n\n      // Required to be populated whenever one or more of covered, pa-needed, or doc-needed is set to conditional\n      \"InfoNeeded\"(detailTextValue, qualificationValue),\n\n      // service request id\n      { \"DependencyExtension\"(requestRefString) },\n\n      // detail code, warning or info, and qualification\n      // mandatory category for classification of coverage guidance items\n      { \"DetailExtension\"(detailCodeValue, detailTextValue, qualificationValue, warningOrInfoValue) },\n\n      // Indicates the service or procedure code under evaluation\n      { \"BillingCode\"(serviceRequestCode, requestRefString) },\n\n      // Always 'admin' and 'clinical'\n      // 'admin', 'clinical', 'both', or 'conditional' (https://hl7.org/fhir/us/davinci-crd/ValueSet-AdditionalDocumentation.html)\n      // \"DocNeeded\"('admin'),\n      // \"DocNeeded\"('clinical'),\n      \"DocNeeded\"(priorAuthRequiredValue),\n\n      // Purpose of requested documentation\n      { \"DocPurpose\"(priorAuthRequiredValue) },\n\n      // questionnaire canonical extension based on the service request code\n      // requires a valueset per canonical questionnaire\n       \"QuestionnaireExtensionList\"(priorAuthRequiredValue, serviceRequestCode, requestRefString) \n\n    })) Ext \n      where Ext is not null\n  }"
     }, {
       "url": "displaySequence",
       "valueInteger": 93
@@ -2087,13 +2087,28 @@
       "valueString": "CrdExtendedCoverageInfo"
     }, {
       "url": "name",
-      "valueString": "QuestionnaireExtension"
+      "valueString": "QuestionnaireExtensionList"
     }, {
       "url": "statement",
-      "valueString": "define function \"QuestionnaireExtension\"(priorAuthRequiredValue System.String, procedureCode System.Code, requestRefString System.String)\nreturns FHIR.Extension:\n  FHIR.Extension {\n    \"url\": FHIR.uri { \"value\": 'questionnaire' },\n    \"value\": FHIR.canonical {\n      \"value\":\n        case\n          when StartsWith(requestRefString, 'CommunicationRequest/') then\n            'http://example.org/fhir/PlanDefinition/not-applicable' \n          else if priorAuthRequiredValue in { 'auth-needed', 'conditional' } then\n            Coalesce(\n              QuestionnaireRouter.GetAdaptiveQuestionnairePlanDefinition(procedureCode),\n              'http://example.org/fhir/PlanDefinition/questionnaire-not-found'\n            )\n          else \n            'http://example.org/fhir/PlanDefinition/not-applicable'\n        end\n    }\n  }"
+      "valueString": "define function \"QuestionnaireExtensionList\"(priorAuthRequiredValue System.String, procedureCode System.Code, requestRefString System.String)\nreturns List<FHIR.Extension>:\n  if requestRefString is not null and StartsWith(requestRefString, 'CommunicationRequest/') then\n    {} as List<FHIR.Extension>\n  else\n    { \"QuestionnaireExtension\"(priorAuthRequiredValue, procedureCode, requestRefString) }"
     }, {
       "url": "displaySequence",
       "valueInteger": 122
+    } ]
+  }, {
+    "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+    "extension": [ {
+      "url": "libraryName",
+      "valueString": "CrdExtendedCoverageInfo"
+    }, {
+      "url": "name",
+      "valueString": "QuestionnaireExtension"
+    }, {
+      "url": "statement",
+      "valueString": "define function \"QuestionnaireExtension\"(priorAuthRequiredValue System.String, procedureCode System.Code, requestRefString System.String)\nreturns FHIR.Extension:\n  FHIR.Extension {\n    \"url\": FHIR.uri { \"value\": 'questionnaire' },\n    \"value\": FHIR.canonical {\n      \"value\":\n        if priorAuthRequiredValue in { 'auth-needed', 'conditional' } then\n          Coalesce(\n            QuestionnaireRouter.GetAdaptiveQuestionnairePlanDefinition(procedureCode),\n            'http://example.org/fhir/PlanDefinition/questionnaire-not-found'\n          )\n        else \n          'http://example.org/fhir/PlanDefinition/not-applicable'\n    }\n  }"
+    }, {
+      "url": "displaySequence",
+      "valueInteger": 123
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2108,7 +2123,7 @@
       "valueString": "define function GetAdaptiveQuestionnairePlanDefinition(procedureCode System.Code) \nreturns System.String:\n    if (procedureCode in \"Sleep Study Procedure\") then\n        \"CanonicalBase\" + '/PlanDefinition/Home-Monitor-Sleep-Testing-Questionnaire'\n    // else if (procedureCode in \"Other Example Procedure\") then\n    //     \"CanonicalBase\" + '/Questionnaire/ASLPA1'\n    else if (procedureCode in \"Other Example Procedure\") then\n        \"CanonicalBase\" + '/PlanDefinition/Home-Monitor-Sleep-Testing'\n    else\n        null as System.String"
     }, {
       "url": "displaySequence",
-      "valueInteger": 123
+      "valueInteger": 124
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2123,7 +2138,7 @@
       "valueString": "define function IsPayorResource(resource Resource)\nreturns System.Boolean:\n  TagExists(resource, \"Payor Code\")"
     }, {
       "url": "displaySequence",
-      "valueInteger": 124
+      "valueInteger": 125
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2138,7 +2153,7 @@
       "valueString": "define function TagExists(resource Resource, value System.Code)\nreturns System.Boolean:\n  if (exists(resource.meta.tag.system)) then\n    AnyTrue(\n      resource.meta.tag Tag\n        return \n          if Tag.system.value ~ value.system and Tag.code.value ~ value.code then \n            true \n          else \n            false\n    )\n  else false"
     }, {
       "url": "displaySequence",
-      "valueInteger": 125
+      "valueInteger": 126
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2153,7 +2168,7 @@
       "valueString": "define function \"System Generated Id\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):\n  Coalesce(\n    FHIRHelpers.ToString(\n      (First(\n        requestItem.extension E\n          where E.url = 'https://smiledigitalhealth.com/priorauth/smile-crd-assertion-id'\n      ).value as FHIR.string)\n    ),\n    \"Request Id\"\n  )"
     }, {
       "url": "displaySequence",
-      "valueInteger": 126
+      "valueInteger": 127
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2168,7 +2183,7 @@
       "valueString": "define function ToString(value string): value.value"
     }, {
       "url": "displaySequence",
-      "valueInteger": 127
+      "valueInteger": 128
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2183,7 +2198,7 @@
       "valueString": "define function ToString(value uri): value.value"
     }, {
       "url": "displaySequence",
-      "valueInteger": 128
+      "valueInteger": 129
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2198,7 +2213,7 @@
       "valueString": "define function \"Service Request Item ID\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):\n  // GetResourceType(requestItem) + '/' + requestItem.id.value\n  if requestItem is FHIR.ServiceRequest \n    then 'ServiceRequest/' + requestItem.id.value\n  else if requestItem is FHIR.DeviceRequest\n    then 'DeviceRequest/' + requestItem.id.value\n  else if requestItem is FHIR.NutritionOrder\n    then 'NutritionOrder/' + requestItem.id.value\n  else if requestItem is FHIR.MedicationRequest\n    then 'MedicationRequest/' + requestItem.id.value\n  else if requestItem is FHIR.VisionPrescription\n    then 'VisionPrescription/' + requestItem.id.value\n  else if requestItem is FHIR.CommunicationRequest\n    then 'CommunicationRequest/' + requestItem.id.value\n  else if requestItem is FHIR.Appointment\n    then 'Appointment/' + requestItem.id.value\n  else if requestItem is FHIR.Task  \n    then 'Task/' + requestItem.id.value\n  else 'UnknownResource'"
     }, {
       "url": "displaySequence",
-      "valueInteger": 129
+      "valueInteger": 130
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2213,7 +2228,7 @@
       "valueString": "define function \"Service Request Item Code\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):\n  if (requestItem is FHIR.CommunicationRequest) then \n    FHIRHelpers.ToCode(First(GetCodeableConceptForCommunicationRequest(requestItem as FHIR.CommunicationRequest).coding))\n  else if (requestItem is FHIR.MedicationRequest) then\n    FHIRHelpers.ToCode(First(GetCode(requestItem as FHIR.MedicationRequest).coding))\n  else \n    FHIRHelpers.ToCode(First(GetCode(requestItem).coding))"
     }, {
       "url": "displaySequence",
-      "valueInteger": 130
+      "valueInteger": 131
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2228,7 +2243,7 @@
       "valueString": "/*\n@description: Converts the given FHIR [Coding](https://hl7.org/fhir/datatypes.html#Coding) value to a CQL Code.\n*/\ndefine function ToCode(coding FHIR.Coding):\n    if coding is null then\n        null\n    else\n        System.Code {\n          code: coding.code.value,\n          system: coding.system.value,\n          version: coding.version.value,\n          display: coding.display.value\n        }"
     }, {
       "url": "displaySequence",
-      "valueInteger": 131
+      "valueInteger": 132
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2243,7 +2258,7 @@
       "valueString": "define function GetCodeableConceptForCommunicationRequest(cr FHIR.CommunicationRequest):\n  if exists (cr.payload P\n    // where not IsNull(p.contentString)\n    // or not IsNull(p.contentAttachment)\n    // or not IsNull(p.contentReference)\n    where (P.content as FHIR.string) is not null\n      or (P.content as FHIR.Attachment) is not null\n      or (P.content as FHIR.Reference) is not null\n  ) then\n    FHIR.CodeableConcept {\n      coding: {\n        FHIR.Coding {\n          system: FHIR.uri { value: 'http://example.org/fhir/payload-content' },\n          code: FHIR.code { value: CommunicationPayloadValue(cr) },\n          display: FHIR.string { value: CommunicationPayloadValue(cr) }\n        }\n      },\n      text: FHIR.string { value: CommunicationPayloadValue(cr) }\n    }\n  else null as FHIR.CodeableConcept"
     }, {
       "url": "displaySequence",
-      "valueInteger": 132
+      "valueInteger": 133
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2258,7 +2273,7 @@
       "valueString": "define function CommunicationPayloadValue(cr FHIR.CommunicationRequest):\n  if exists(cr.payload p) then\n    First(cr.payload p where not IsNull(p.content)).content as FHIR.string\n  else null"
     }, {
       "url": "displaySequence",
-      "valueInteger": 133
+      "valueInteger": 134
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2273,7 +2288,7 @@
       "valueString": "// Option 1 (not feasible short-term): Use related context retrieve\n// give me the patient that is the beneficiary of this coverage\n// even then you'd still have to get to the coverage\n\n// Option 2 (short-term): Consider payor/provider as single source \n// Use a meta.tag approach to distinguish payor/provider\n// 1) Need to re-map all references from Payor Patient id to Provider Patient id (Observation, Condition, etc, etc)\n// IDEA 1:\n// RelatedPerson resource to represent the Payer Patient\n// Payor Coverage resource remapped to reference the Provider Patient (just like all other resources: Observation, Condition, etc)\n\n// IDEA 2: downside to this is that patient/coverage matching heuristic won't work in CQL\n// Single source expects a merged patient for payor/provider\n// Also expects a merged Coverage as well, since Coverage.beneficiary is 1..1 Patient reference\n\n// need a architecture design question on how to solve longer term\n\ndefine function GetCode(item Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>)\nreturns FHIR.CodeableConcept:\n  if (item is FHIR.ServiceRequest) then\n    if (item as FHIR.ServiceRequest).code is FHIR.CodeableConcept then \n      (item as FHIR.ServiceRequest).code as FHIR.CodeableConcept \n    else \n      null as FHIR.CodeableConcept\n  else if (item is FHIR.DeviceRequest) then\n    if (item as FHIR.DeviceRequest).code is FHIR.CodeableConcept then\n      (item as FHIR.DeviceRequest).code as FHIR.CodeableConcept\n    else if (item as FHIR.DeviceRequest).code is FHIR.Reference then\n      if exists ([Device]) then\n        First(\n          [Device] D\n            where FHIRHelpers.ToString(((item as FHIR.DeviceRequest).code as FHIR.Reference).reference) = 'Device/' + FHIRHelpers.ToString(D.id)\n            return D.type\n        )\n      else\n        null as FHIR.CodeableConcept\n      // ([Device: id ~ ((item as FHIR.DeviceRequest).code as FHIR.Reference).reference]).type\n    else \n      null as FHIR.CodeableConcept\n  else if (item is FHIR.NutritionOrder) then\n    if (item as FHIR.NutritionOrder).enteralFormula.baseFormulaType is FHIR.CodeableConcept then \n      (item as FHIR.NutritionOrder).enteralFormula.baseFormulaType as FHIR.CodeableConcept\n    else if exists ((item as FHIR.NutritionOrder).supplement) then\n      First(\n        from ((item as FHIR.NutritionOrder).supplement) S\n          where S.type is not null\n        return S.type\n      )\n    else if ((item as FHIR.NutritionOrder).oralDiet) is not null \n      and exists ((item as FHIR.NutritionOrder).oralDiet.type) then\n      First((item as FHIR.NutritionOrder).oralDiet.type)\n    else \n      null as FHIR.CodeableConcept\n  else if (item is FHIR.MedicationRequest) then \n    if (item as FHIR.MedicationRequest).medication is FHIR.CodeableConcept then\n      (item as FHIR.MedicationRequest).medication as FHIR.CodeableConcept\n    else if (item as FHIR.MedicationRequest).medication is FHIR.Reference then\n      if exists (\n        ContextProvider.\"Provider\".\"Medications\"\n        union [Medication]\n      ) then \n          First(\n            (ContextProvider.\"Provider\".\"Medications\" union [Medication]) M\n              where FHIRHelpers.ToString(((item as FHIR.MedicationRequest).medication as FHIR.Reference).reference) = 'Medication/' + FHIRHelpers.ToString(M.id)\n              return M.code\n          )\n      else \n        null as FHIR.CodeableConcept\n      // ([MedicationRequest: id ~ ((item as FHIR.MedicationRequest).medication as FHIR.Reference).reference])\n    else \n      null as FHIR.CodeableConcept\n  else if (item is FHIR.VisionPrescription) then \n    if (exists (\n      ((item as FHIR.VisionPrescription).lensSpecification) LS\n        where exists (LS.extension E \n          where E.url = 'http://hl7.org/fhir/us/davinci-crd/StructureDefinition/ext-billing-options'\n        )\n      )\n    ) then \n        First(\n          from ((item as FHIR.VisionPrescription).lensSpecification) LS \n          let billingExt: First(\n              (LS.extension) E\n                where E.url = 'http://hl7.org/fhir/us/davinci-crd/StructureDefinition/ext-billing-options'\n                  and E.value is not null\n          )\n            where billingExt is not null\n          return billingExt.value as FHIR.CodeableConcept\n        )  \n    else if exists (\n      ((item as FHIR.VisionPrescription).lensSpecification) LS\n        where not exists (\n          LS.extension E\n            where E.url = 'http://hl7.org/fhir/us/davinci-crd/StructureDefinition/ext-billing-options'\n        )\n    ) then\n      First(\n        from ((item as FHIR.VisionPrescription).lensSpecification) LS\n          where not exists (\n            LS.extension E\n              where E.url = 'http://hl7.org/fhir/us/davinci-crd/StructureDefinition/ext-billing-options'\n          )\n          and LS.product is not null\n        return LS.product\n      )       \n    else\n      null as FHIR.CodeableConcept\n  else if (item is FHIR.Appointment) then \n    if exists ((item as FHIR.Appointment).basedOn) then \n      if exists (\n        ContextProvider.\"Provider\".\"ServiceRequests\"\n        union (\"draftOrders\" O\n          where O is FHIR.ServiceRequest\n          return O as FHIR.ServiceRequest\n        )\n        union [ServiceRequest] \n      ) then\n        First(\n          (\n            ContextProvider.\"Provider\".\"ServiceRequests\" \n            union (\"draftOrders\" O\n              where O is FHIR.ServiceRequest\n              return O as FHIR.ServiceRequest\n            )\n            union [ServiceRequest]\n          ) SR\n            where exists (((item as FHIR.Appointment).basedOn) b\n              where b.reference is not null\n              and FHIRHelpers.ToString(b.reference) = 'ServiceRequest/' + FHIRHelpers.ToString(SR.id)\n            )\n        ).code\n      else if exists ((item as FHIR.Appointment).serviceType) then \n        First((item as FHIR.Appointment).serviceType)\n      else\n        null as FHIR.CodeableConcept \n    else if exists ((item as FHIR.Appointment).serviceType) then \n      First((item as FHIR.Appointment).serviceType)\n    else \n      null as FHIR.CodeableConcept\n  else if (item is FHIR.Task) then \n    (item as FHIR.Task).code\n  else if (item is FHIR.CommunicationRequest) then\n    GetCodeableConceptForCommunicationRequest(item as FHIR.CommunicationRequest)\n  else null as FHIR.CodeableConcept"
     }, {
       "url": "displaySequence",
-      "valueInteger": 134
+      "valueInteger": 135
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2288,7 +2303,7 @@
       "valueString": "// CRD Logic tree\ndefine function GetCrdResult(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):\n// returns Tuple{\"ID\" System.String, \"Covered\" System.String, \"PriorAuthNeeded\" System.String, \"DetailCode\" System.String, \"DetailText\" System.String, \"DetailQualification\" System.String, \"DetailDebugging\" System.String, \"DetailValue\" System.String}:\n  if (ContextValidation.\"Insufficient or Ambiguous High\"(requestItem)) then\n    \"CRD Matrix\"(requestItem).\"CRD-8\"\n  else if (ContextValidation.\"DomainResource is Empty\"(requestItem)) then\n    \"CRD Matrix\"(requestItem).\"CRD-8_1\"\n  else if (ContextValidation.\"Received Provider Data Cannot be Processed\"(requestItem)) then\n    \"CRD Matrix\"(requestItem).\"CRD-8_3\"\n  else if (MemberEligible.\"Not MemberEligible\") then\n    \"CRD Matrix\"(requestItem).\"CRD-2\"\n  else if (OrderLOBMatch.\"Not OrderLOBMatch\") then\n    \"CRD Matrix\"(requestItem).\"CRD-3_2\"\n  else if (NpiMatch.\"Not ProviderNpiMatch\"(requestItem)) then\n    \"CRD Matrix\"(requestItem).\"CRD-3_1\"\n  // else if (NpiMatch.\"Not LOBMatch\"(requestItem)) then\n  //   \"CRD Matrix\"(requestItem).\"CRD-3_2b\"\n  else if (GoldCard.\"Is OrderGoldStatus\") then\n    \"CRD Matrix\"(requestItem).\"CRD-4\"\n  else if (requestItem is FHIR.CommunicationRequest) then\n    GetCrdResultCommunicationRequest(requestItem)\n  else if (Routine.\"Is Routine\"(requestItem)) then\n    \"CRD Matrix\"(requestItem).\"CRD-7\"\n  else if (requestItem is FHIR.Appointment) then\n    GetCrdResultAppointment(requestItem)\n  else if (requestItem is FHIR.MedicationRequest) then\n    GetCrdResultMedicationRequest(requestItem)\n  else if (not requestItem is FHIR.CommunicationRequest) then\n    GetCrdResultOther(requestItem)\n  else\n    \"CRD Matrix\"(requestItem).\"CRD-UnexpectedError\""
     }, {
       "url": "displaySequence",
-      "valueInteger": 135
+      "valueInteger": 136
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2303,7 +2318,7 @@
       "valueString": "// CRD-8\ndefine function \"Insufficient or Ambiguous High\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):\n  \"Too many provider or payor coverages\"\n    or \"Request Patient does not match Context Patient\"(requestItem)"
     }, {
       "url": "displaySequence",
-      "valueInteger": 136
+      "valueInteger": 137
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2318,7 +2333,7 @@
       "valueString": "define function \"Request Patient does not match Context Patient\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):\n  if requestItem is null then \n    false\n  else\n    Ctx.GetSubjectID(requestItem) !~ Ctx.\"Provider\".\"Patient\".id.value"
     }, {
       "url": "displaySequence",
-      "valueInteger": 137
+      "valueInteger": 138
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2333,7 +2348,7 @@
       "valueString": "define function GetSubjectID(item Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>)\nreturns System.String:\n  if (item is FHIR.ServiceRequest) then\n    Last(Split(item.subject.reference.value, '/'))\n  else if (item is FHIR.VisionPrescription or item is FHIR.NutritionOrder) then\n    Last(Split(item.patient.reference.value, '/'))\n  else if (item is FHIR.Appointment) then\n    Last(Split(First(item.participant).actor.reference.value, '/'))\n  else if (item is FHIR.Task) then \n    Last(Split(item.for.reference.value, '/'))\n  else Last(Split(item.subject.reference.value, '/'))"
     }, {
       "url": "displaySequence",
-      "valueInteger": 138
+      "valueInteger": 139
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2348,7 +2363,7 @@
       "valueString": "// CRD Matrix of values\ndefine function \"CRD Matrix\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  {\n    \"CRD-2\": {\n      \"ID\": 'CRD-2',\n      \"Covered\": 'conditional', \n      \"PriorAuthNeeded\": 'auth-needed', \n      \"DetailCode\": 'auth-needed', \n      \"DetailText\": MemberEligible.\"Detail Text\", \n      \"DetailQualification\": MemberEligible.\"Qualification\",\n      \"DetailDebugging\": if \"DebuggingEnabled\" then MemberEligible.\"Detail Debugging\" else 'Debugging disabled',\n      \"DetailValue\": 'Warning'\n    },\n    \"CRD-3_2\": { \n      \"ID\": 'CRD-3_2',\n      \"Covered\": 'conditional', \n      \"PriorAuthNeeded\": 'auth-needed', \n      \"DetailCode\": 'auth-needed', \n      \"DetailText\": OrderLOBMatch.\"Detail Text\", \n      \"DetailQualification\": OrderLOBMatch.\"Qualification\",\n      \"DetailDebugging\": if \"DebuggingEnabled\" then OrderLOBMatch.\"Detail Debugging\" else 'Debugging disabled',\n      \"DetailValue\": 'Warning'\n    },\n    \"CRD-3_2b\": { \n      \"ID\": 'CRD-3_2b',\n      \"Covered\": 'conditional', \n      \"PriorAuthNeeded\": 'auth-needed', \n      \"DetailCode\": 'auth-needed', \n      \"DetailText\": OrderLOBMatch.\"Detail Text\", \n      \"DetailQualification\": OrderLOBMatch.\"Qualification\",\n      \"DetailDebugging\": if \"DebuggingEnabled\" then OrderLOBMatch.\"Detail Debugging\" else 'Debugging disabled',\n      \"DetailValue\": 'Warning'\n    },\n    \"CRD-3_1\": { \n      \"ID\": 'CRD-3_1',\n      \"Covered\": 'conditional', \n      \"PriorAuthNeeded\": 'auth-needed', \n      \"DetailCode\": 'auth-needed', \n      \"DetailText\": NpiMatch.\"Detail Text\", \n      \"DetailQualification\": NpiMatch.\"Qualification\",\n      \"DetailDebugging\": if \"DebuggingEnabled\" then NpiMatch.\"Detail Debugging\"(requestItem) else 'Debugging disabled',\n      \"DetailValue\": 'Warning'\n    },\n    \"CRD-4\": { \n      \"ID\": 'CRD-4',\n      \"Covered\": 'covered', \n      \"PriorAuthNeeded\": 'no-auth', \n      \"DetailCode\": 'gold-card', \n      \"DetailText\": GoldCard.\"Detail Text\", \n      \"DetailQualification\": GoldCard.\"Qualification\",\n      \"DetailDebugging\": if \"DebuggingEnabled\" then GoldCard.\"Detail Debugging\" else 'Debugging disabled',\n      \"DetailValue\": 'info'\n    },\n    \"CRD-7\": { \n      \"ID\": 'CRD-7',\n      \"Covered\": 'covered', \n      \"PriorAuthNeeded\": 'no-auth', \n      \"DetailCode\": 'no-auth', \n      \"DetailText\": Routine.\"Detail Text\", \n      \"DetailQualification\": Routine.\"Detail Qualification\"(requestItem),\n      \"DetailDebugging\": if \"DebuggingEnabled\" then Routine.\"Detail Debugging\" else 'Debugging disabled',\n      \"DetailValue\": 'info'\n    },\n    \"CRD-6\": { \n      \"ID\": 'CRD-6',\n      \"Covered\": 'not-covered', \n      \"PriorAuthNeeded\": 'conditional', \n      \"DetailCode\": 'not-covered', \n      \"DetailText\": PriorAuthList.\"Detail Text-NotFound\", \n      \"DetailQualification\": PriorAuthList.\"Qualification-NotFound\"(requestItem),\n      \"DetailDebugging\": if \"DebuggingEnabled\" then PriorAuthList.\"Detail Debugging\" else 'Debugging disabled',\n      \"DetailValue\": 'Warning'\n    },\n    \"CRD-5\": { \n      \"ID\": 'CRD-5',\n      \"Covered\": 'conditional', \n      \"PriorAuthNeeded\": 'auth-needed', \n      \"DetailCode\": 'auth-needed', \n      \"DetailText\": PriorAuthList.\"Detail Text\", \n      \"DetailQualification\": PriorAuthList.\"Qualification\"(requestItem),\n      \"DetailDebugging\": if \"DebuggingEnabled\" then PriorAuthList.\"Detail Debugging\" else 'Debugging disabled',\n      \"DetailValue\": 'Warning'\n    },\n    \"CRD-8\": { \n      \"ID\": 'CRD-8',\n      \"Covered\": 'conditional', \n      \"PriorAuthNeeded\": 'auth-needed', \n      \"DetailCode\": 'auth-needed', \n      \"DetailText\": ContextValidation.\"Detail Text 8\", \n      \"DetailQualification\": ContextValidation.\"Qualification 8\",\n      \"DetailDebugging\": if \"DebuggingEnabled\" then ContextValidation.\"Detail Debugging\" else 'Debugging disabled',\n      \"DetailValue\": 'Warning'\n    },\n    \"CRD-8_1\": { \n      \"ID\": 'CRD-8_1',\n      \"Covered\": 'conditional', \n      \"PriorAuthNeeded\": 'conditional', \n      \"DetailCode\": 'coverage-info', \n      \"DetailText\": ContextValidation.\"Detail Text 8.1\", \n      \"DetailQualification\": ContextValidation.\"Qualification 8.1\",\n      \"DetailDebugging\": if \"DebuggingEnabled\" then ContextValidation.\"Detail Debugging\" else 'Debugging disabled',\n      \"DetailValue\": 'Warning'\n    },\n    \"CRD-8_3\": { \n      \"ID\": 'CRD-8_3',\n      \"Covered\": 'conditional', \n      \"PriorAuthNeeded\": 'conditional', \n      \"DetailCode\": 'coverage-info', \n      \"DetailText\": ContextValidation.\"Detail Text 8.3\", \n      \"DetailQualification\": ContextValidation.\"Qualification 8.3\",\n      \"DetailDebugging\": if \"DebuggingEnabled\" then ContextValidation.\"Detail Debugging\" else 'Debugging disabled',\n      \"DetailValue\": 'Warning'\n    },\n    \"CRD-9\": { \n      \"ID\": 'CRD-9',\n      \"Covered\": 'conditional', \n      \"PriorAuthNeeded\": 'conditional', \n      \"DetailCode\": 'coverage-info', \n      \"DetailText\": Evaluation.\"Detail Text 9\", \n      \"DetailQualification\": Evaluation.\"Qualification 9\",\n      \"DetailDebugging\": if \"DebuggingEnabled\" then Evaluation.\"Detail Debugging\" else 'Debugging disabled',\n      \"DetailValue\": 'Warning'\n    }, \n    \"CRD-UnexpectedError\": { \n      \"ID\": 'CRD-UnexpectedError',\n      \"Covered\": 'conditional', \n      \"PriorAuthNeeded\": 'conditional', \n      \"DetailCode\": 'coverage-info', \n      \"DetailText\": 'Unexpected result', \n      \"DetailQualification\": 'Unexpected Prior Authorization result. Please try again or contact support.',\n      \"DetailDebugging\": 'No debugging available',\n      \"DetailValue\": 'critical'\n    } \n  }"
     }, {
       "url": "displaySequence",
-      "valueInteger": 139
+      "valueInteger": 140
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2363,7 +2378,7 @@
       "valueString": "define fluent function npi(items List<Choice<FHIR.Practitioner, FHIR.Organization>>)\nreturns List<System.String>:\n  items I\n    return GetIdentifier(I, 'http://hl7.org/fhir/sid/us-npi')"
     }, {
       "url": "displaySequence",
-      "valueInteger": 140
+      "valueInteger": 141
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2378,7 +2393,7 @@
       "valueString": "// define function GetIdentifier(item Choice<FHIR.Practitioner, FHIR.Organization>, url System.String)\n// returns System.String:\n//   singleton from\n//   (\n//     item.identifier I\n//       where I.system.value ~ url\n//       return I.value.value\n//   )\n\ndefine function GetIdentifier(item Choice<FHIR.Practitioner, FHIR.Organization>, url System.String)\nreturns System.String:\n  First(\n    item.identifier I\n      where I.system.value ~ url\n      return I.value.value\n  )"
     }, {
       "url": "displaySequence",
-      "valueInteger": 141
+      "valueInteger": 142
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2393,7 +2408,7 @@
       "valueString": "// CRD-3_1\ndefine function \"Detail Debugging\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  '\"Is LOBMatch\"=' + ToString(\"Is LOBMatch\"(requestItem))  + Ctx.NewLine +\n  '  - \"Requesting Organization Match\"=' + ToString(\"Requesting Organization Match\"(requestItem))  + Ctx.NewLine +\n  '  - \"Performing Organization Match\"=' + ToString(\"Performing Organization Match\"(requestItem))  + Ctx.NewLine +\n  Ctx.NewLine +\n  '\"Is ProviderNpiMatch\"=' + Ctx.NewLine + ToString(\"Is ProviderNpiMatch\"(requestItem))  + Ctx.NewLine +\n  '  - \"Requesting Provider Match\"=' + Ctx.NewLine + ToString(\"Requesting Provider Match\"(requestItem))  + Ctx.NewLine +\n  '    - \"All Requesting Practitioners Found\"(requestItem)=' + Ctx.NewLine + ToString(\"All Requesting Practitioners Found\"(requestItem))  + Ctx.NewLine +\n  '    - \"Requesting PractitionerRoles from ServiceRequest Output\"(requestItem)=' + Ctx.NewLine + Combine(\"Requesting PractitionerRoles from ServiceRequest Output\"(requestItem), ',')  + Ctx.NewLine +\n  '    - (\"Requesting Practitioners from Provider\"(requestItem)).npi()=' + Ctx.NewLine + Combine((\"Requesting Practitioners from Provider\"(requestItem)).npi(), ',')  + Ctx.NewLine +\n  '    - (\"Requesting Practitioners from Payor\"(requestItem)).npi()=' + Ctx.NewLine + Combine((\"Requesting Practitioners from Payor\"(requestItem)).npi(), ',')  + Ctx.NewLine +\n  '    - \"Performing Practitioner IDs from ServiceRequest\"(requestItem)=' + Ctx.NewLine + Combine(\"Performing Practitioner IDs from ServiceRequest\"(requestItem), ',')  + Ctx.NewLine +\n  '    - \"Performing Practitioners from Provider\"(requestItem)=' + Ctx.NewLine + Combine(((\"Performing Practitioners from Provider\"(requestItem)) Practitioner return Practitioner.id.value), ',')  + Ctx.NewLine +\n  '    - \"Requesting Practitioners from Provider NPI included in Requesting Practitioners from Payor NPI\"=' + Ctx.NewLine + ToString(\"Requesting Practitioners from Provider NPI included in Requesting Practitioners from Payor NPI\"(requestItem))  + Ctx.NewLine +\n  '  - \"Performing Provider Match\"=' + Ctx.NewLine + ToString(\"Performing Provider Match\"(requestItem))  + Ctx.NewLine"
     }, {
       "url": "displaySequence",
-      "valueInteger": 142
+      "valueInteger": 143
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2408,7 +2423,7 @@
       "valueString": "define function \"Is LOBMatch\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  \"Requesting Organization Match\"(requestItem)\n    and \"Performing Organization Match\"(requestItem)"
     }, {
       "url": "displaySequence",
-      "valueInteger": 143
+      "valueInteger": 144
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2423,7 +2438,7 @@
       "valueString": "// NOTE: This step can be skipped if there are no performing providers. \n\ndefine function \"Requesting Organization Match\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  exists((\"Matching Requesting Organizations by Name & Type or NPI\"(requestItem)))"
     }, {
       "url": "displaySequence",
-      "valueInteger": 144
+      "valueInteger": 145
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2438,7 +2453,7 @@
       "valueString": "define function \"Matching Requesting Organizations by Name & Type or NPI\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n (\"Requesting Organizations\"(requestItem)) RequestingOrganization\n    with \"Payor Organization from Provider Coverage for Patient\" PayorOrg\n    such that (\n      (\n        RequestingOrganization.getNpi() is not null\n        and RequestingOrganization.getNpi() = PayorOrg.getNpi()\n      )\n      or (\n        RequestingOrganization.name is not null\n        and RequestingOrganization.name ~ PayorOrg.name\n        and RequestingOrganization.type is not null\n        and RequestingOrganization.type ~ PayorOrg.type\n      )\n    )"
     }, {
       "url": "displaySequence",
-      "valueInteger": 145
+      "valueInteger": 146
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2453,7 +2468,7 @@
       "valueString": "define function \"Requesting Organizations\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  \"Requesting Organizations associated with a PracitionerRole\"(requestItem)"
     }, {
       "url": "displaySequence",
-      "valueInteger": 146
+      "valueInteger": 147
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2468,7 +2483,7 @@
       "valueString": "define function \"Requesting Organizations associated with a PracitionerRole\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  Ctx.\"Payor\".\"Organizations\" Organization\n    with (\"Requesting PractitionerRoles\"(requestItem)) RequestPractRole\n    such that RequestPractRole.organization.reference.value ~ 'Organization/' + Organization.id.value"
     }, {
       "url": "displaySequence",
-      "valueInteger": 147
+      "valueInteger": 148
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2483,7 +2498,7 @@
       "valueString": "define function \"Requesting PractitionerRoles\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  Ctx.\"Payor\".\"PractitionerRoles\" PractitionerRole\n    with (\"Requesting Practitioners from Payor\"(requestItem)) RequesterPractitioner\n    such that PractitionerRole.practitioner.reference.value ~ 'Practitioner/' + RequesterPractitioner.id.value"
     }, {
       "url": "displaySequence",
-      "valueInteger": 148
+      "valueInteger": 149
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2498,7 +2513,7 @@
       "valueString": "define function \"Requesting Practitioners from Payor\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  Ctx.\"Payor\".\"Practitioners\" Practitioner\n    with (\"Requesting Practitioners from Provider\"(requestItem)) PractitionerRequester\n    such that PractitionerRequester.getNpi() is not null\n      and PractitionerRequester.getNpi() = Practitioner.getNpi()"
     }, {
       "url": "displaySequence",
-      "valueInteger": 149
+      "valueInteger": 150
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2513,7 +2528,7 @@
       "valueString": "define function \"Requesting Practitioners from Provider\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  (\"Requesting Practitioners from ServiceRequest\"(requestItem))\n    union (\"Requesting Practitioners from PractitionerRoles\"(requestItem))"
     }, {
       "url": "displaySequence",
-      "valueInteger": 150
+      "valueInteger": 151
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2528,7 +2543,7 @@
       "valueString": "define function \"Requesting Practitioners from ServiceRequest\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  Ctx.\"Provider\".\"Practitioners\" P\n    with (Ctx.GetRequester(requestItem)) RequesterPractitioner\n    such that RequesterPractitioner.reference.value ~ 'Practitioner/' + P.id.value"
     }, {
       "url": "displaySequence",
-      "valueInteger": 151
+      "valueInteger": 152
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2543,7 +2558,7 @@
       "valueString": "define function GetRequester(item Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>)\nreturns List<FHIR.Reference>:\n  if (item is FHIR.ServiceRequest) then\n    ({ (item as FHIR.ServiceRequest).requester }) as List<FHIR.Reference>\n  else if (item is FHIR.DeviceRequest) then\n    ({ (item as FHIR.DeviceRequest).requester }) as List<FHIR.Reference>\n  else if (item is FHIR.NutritionOrder) then\n    ({ (item as FHIR.NutritionOrder).orderer }) as List<FHIR.Reference>\n  else if (item is FHIR.MedicationRequest) then \n    ({ (item as FHIR.MedicationRequest).requester }) as List<FHIR.Reference>\n  else if (item is FHIR.VisionPrescription) then \n    ({ (item as FHIR.VisionPrescription).prescriber }) as List<FHIR.Reference>\n  else if (item is FHIR.CommunicationRequest) then\n    ({ (item as FHIR.CommunicationRequest).requester }) as List<FHIR.Reference>\n  else if (item is FHIR.Appointment) then\n    ((item as FHIR.Appointment).participant.actor) as List<FHIR.Reference>\n  else if (item is FHIR.Task) then\n    ({ (item as FHIR.Task).for }) as List<FHIR.Reference>\n  else null as List<FHIR.Reference>"
     }, {
       "url": "displaySequence",
-      "valueInteger": 152
+      "valueInteger": 153
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2558,7 +2573,7 @@
       "valueString": "define function \"Requesting Practitioners from PractitionerRoles\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  Ctx.\"Provider\".\"Practitioners\" P\n    with (\"Requesting PractitionerRoles from ServiceRequest\"(requestItem)) RequesterPractitionerRole\n    such that RequesterPractitionerRole.practitioner.reference.value ~ 'Practitioner/' + P.id.value"
     }, {
       "url": "displaySequence",
-      "valueInteger": 153
+      "valueInteger": 154
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2573,7 +2588,7 @@
       "valueString": "// TODO: Need to investigate how to handle a ServiceRequest.requester as an Organization\ndefine function \"Requesting PractitionerRoles from ServiceRequest\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  Ctx.\"Provider\".\"PractitionerRoles\" PR\n    with (Ctx.GetRequester(requestItem)) RequesterPractitioner\n    such that RequesterPractitioner.reference.value ~ 'PractitionerRole/' + PR.id.value"
     }, {
       "url": "displaySequence",
-      "valueInteger": 154
+      "valueInteger": 155
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2588,7 +2603,7 @@
       "valueString": "define fluent function getNpi(item Choice<FHIR.Practitioner, FHIR.Organization>)\nreturns System.String:\n  GetIdentifier(item, 'http://hl7.org/fhir/sid/us-npi')"
     }, {
       "url": "displaySequence",
-      "valueInteger": 155
+      "valueInteger": 156
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2603,7 +2618,7 @@
       "valueString": "define function \"Performing Organization Match\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  exists((\"Matching Performing Organizations by Name & Type or NPI\"(requestItem)))\n    or not exists((\"Performing Practitioners from Provider\"(requestItem)))"
     }, {
       "url": "displaySequence",
-      "valueInteger": 156
+      "valueInteger": 157
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2618,7 +2633,7 @@
       "valueString": "define function \"Matching Performing Organizations by Name & Type or NPI\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  (\"Performing Organizations\"(requestItem)) PerformingOrganization\n    with \"Payor Organization from Provider Coverage for Patient\" PayorOrg\n    such that (\n      (\n        PerformingOrganization.getNpi() is not null\n        and PerformingOrganization.getNpi() = PayorOrg.getNpi()\n      )\n      or (\n        PerformingOrganization.name is not null\n        and PerformingOrganization.name ~ PayorOrg.name\n        and PerformingOrganization.type is not null\n        and PerformingOrganization.type ~ PayorOrg.type\n      )\n    )"
     }, {
       "url": "displaySequence",
-      "valueInteger": 157
+      "valueInteger": 158
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2633,7 +2648,7 @@
       "valueString": "define function \"Performing Organizations\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  \"Performing Organizations associated with a PracitionerRole\"(requestItem)"
     }, {
       "url": "displaySequence",
-      "valueInteger": 158
+      "valueInteger": 159
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2648,7 +2663,7 @@
       "valueString": "define function \"Performing Organizations associated with a PracitionerRole\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  Ctx.\"Payor\".\"Organizations\" Organization\n  with (\"Performing PractitionerRoles from Payor\"(requestItem)) PractitionerRole\n  such that PractitionerRole.organization.reference.value ~ 'Organization/' + Organization.id.value"
     }, {
       "url": "displaySequence",
-      "valueInteger": 159
+      "valueInteger": 160
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2663,7 +2678,7 @@
       "valueString": "define function \"Performing PractitionerRoles from Payor\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  Ctx.\"Payor\".\"PractitionerRoles\" PractitionerRole\n    with (\"Performing Practitioners from Payor\"(requestItem)) Practitioner\n    such that PractitionerRole.practitioner.reference.value ~ 'Practitioner/' + Practitioner.id.value"
     }, {
       "url": "displaySequence",
-      "valueInteger": 160
+      "valueInteger": 161
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2678,7 +2693,7 @@
       "valueString": "define function \"Performing Practitioners from Payor\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  Ctx.\"Payor\".\"Practitioners\" Practitioner\n    with (\"Performing Practitioners from Provider\"(requestItem)) PractitionerPerformer\n    such that PractitionerPerformer.getNpi() is not null\n      and Practitioner.getNpi() is not null\n      and PractitionerPerformer.getNpi() = Practitioner.getNpi()"
     }, {
       "url": "displaySequence",
-      "valueInteger": 161
+      "valueInteger": 162
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2693,7 +2708,7 @@
       "valueString": "define function \"Performing Practitioners from Provider\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  (\"Performing Practitioners from ServiceRequest\"(requestItem))\n    union (\"Performing Practitioners from PractitionerRoles\"(requestItem))"
     }, {
       "url": "displaySequence",
-      "valueInteger": 162
+      "valueInteger": 163
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2708,7 +2723,7 @@
       "valueString": "define function \"Performing Practitioners from ServiceRequest\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  Ctx.\"Provider\".\"Practitioners\" P\n    with (Ctx.GetPerformer(requestItem)) PerformerPractitioner\n    such that PerformerPractitioner.reference.value ~ 'Practitioner/' + P.id.value"
     }, {
       "url": "displaySequence",
-      "valueInteger": 163
+      "valueInteger": 164
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2723,7 +2738,7 @@
       "valueString": "define function GetPerformer(item Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>)\nreturns List<FHIR.Reference>:\n  if (item is FHIR.ServiceRequest) then\n    ((item as FHIR.ServiceRequest).performer) as List<FHIR.Reference>\n  else if (item is FHIR.DeviceRequest) then\n    if (IsNull((item as FHIR.DeviceRequest).performer)) then null as List<FHIR.Reference>\n    else ({ (item as FHIR.DeviceRequest).performer }) as List<FHIR.Reference>\n  else if (item is FHIR.NutritionOrder) then\n    if (IsNull((item as FHIR.NutritionOrder).orderer)) then null as List<FHIR.Reference>\n    else ({ (item as FHIR.NutritionOrder).orderer }) as List<FHIR.Reference>\n  else if (item is FHIR.MedicationRequest) then\n    if (IsNull((item as FHIR.MedicationRequest).performer)) then null as List<FHIR.Reference>\n    else ({ (item as FHIR.MedicationRequest).performer }) as List<FHIR.Reference>\n  else if (item is FHIR.VisionPrescription) then\n    if (IsNull((item as FHIR.VisionPrescription).prescriber)) then null as List<FHIR.Reference>\n    else ({ (item as FHIR.VisionPrescription).prescriber }) as List<FHIR.Reference>\n  else if (item is FHIR.CommunicationRequest) then \n    if (IsNull((item as FHIR.CommunicationRequest).sender)) then null as List<FHIR.Reference>\n    else ({ (item as FHIR.CommunicationRequest).sender }) as List<FHIR.Reference>\n  else if (item is FHIR.Appointment) then\n    ((item as FHIR.Appointment).participant.actor) as List<FHIR.Reference>\n  else if (item is FHIR.Task) then\n    null as List<FHIR.Reference>\n  else null as List<FHIR.Reference>"
     }, {
       "url": "displaySequence",
-      "valueInteger": 164
+      "valueInteger": 165
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2738,7 +2753,7 @@
       "valueString": "define function \"Performing Practitioners from PractitionerRoles\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  Ctx.\"Provider\".\"Practitioners\" P\n    with (\"Performing PractitionerRoles from ServiceRequest\"(requestItem)) PerformerPractitionerRole\n    such that PerformerPractitionerRole.practitioner.reference.value ~ 'Practitioner/' + P.id.value"
     }, {
       "url": "displaySequence",
-      "valueInteger": 165
+      "valueInteger": 166
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2753,7 +2768,7 @@
       "valueString": "define function \"Performing PractitionerRoles from ServiceRequest\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  Ctx.\"Provider\".\"PractitionerRoles\" PR\n    with (Ctx.GetPerformer(requestItem)) PerformerPractitioner\n    such that PerformerPractitioner.reference.value ~ 'PractitionerRole/' + PR.id.value"
     }, {
       "url": "displaySequence",
-      "valueInteger": 166
+      "valueInteger": 167
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2768,7 +2783,7 @@
       "valueString": "define function \"Is ProviderNpiMatch\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  // 1. The requesting provider must be in the payer system.\n  // 2. AND All performing providers from the provider's system must match a performing provider from the payer's system. \n  //    NOTE: This step can be skipped if there are no performing providers. \n  \"Requesting Provider Match\"(requestItem)\n    and \"Performing Provider Match\"(requestItem)"
     }, {
       "url": "displaySequence",
-      "valueInteger": 167
+      "valueInteger": 168
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2783,7 +2798,7 @@
       "valueString": "define function \"Requesting Provider Match\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  if (not \"All Requesting Practitioners Found\"(requestItem)) then \n    false \n  else\n    // 'included in': Returns true if every element in list X is also in list Y, using equality semantics\n    (\n      (\"Requesting Practitioners from Provider\"(requestItem)).npi() // X\n        included in (\"Requesting Practitioners from Payor\"(requestItem)).npi() // Y\n    ) and exists(\"Requesting Practitioners from Provider\"(requestItem))"
     }, {
       "url": "displaySequence",
-      "valueInteger": 168
+      "valueInteger": 169
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2798,7 +2813,7 @@
       "valueString": "define function \"All Requesting Practitioners Found\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  IsTrue(\n    \"Requesting Practitioner IDs from ServiceRequest\"(requestItem)\n      included in ((\"Requesting Practitioners from Provider\"(requestItem)) Practitioner return Practitioner.id.value)\n  )"
     }, {
       "url": "displaySequence",
-      "valueInteger": 169
+      "valueInteger": 170
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2813,7 +2828,7 @@
       "valueString": "define function \"Requesting Practitioner IDs from ServiceRequest\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  (\n    (\"Requesting PractitionerRoles from ServiceRequest\"(requestItem)) RequesterPractitionerRole\n    return Last(Split(RequesterPractitionerRole.practitioner.reference.value, '/'))\n  )\n  union\n  (\n    (Ctx.GetRequester(requestItem)) RequesterPractitioner\n      return if (PositionOf('Practitioner/', RequesterPractitioner.reference) >= 0)\n        then Last(Split(RequesterPractitioner.reference.value, '/'))\n        else null\n  ) item where not IsNull(item)"
     }, {
       "url": "displaySequence",
-      "valueInteger": 170
+      "valueInteger": 171
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2828,7 +2843,7 @@
       "valueString": "// NOTE: This step cannot be skipped if there is no requester provider.\n\ndefine function \"Performing Provider Match\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  if (not \"All Performing Practitioners Found\"(requestItem)) then \n    false \n  else\n    // 'included in': Returns true if every element in list X is also in list Y, using equality semantics\n    (\n      (\"Performing Practitioners from Provider\"(requestItem)).npi() // X\n        included in (\"Performing Practitioners from Payor\"(requestItem)).npi() // Y\n    ) or not exists(\"Performing Practitioners from Provider\"(requestItem))"
     }, {
       "url": "displaySequence",
-      "valueInteger": 171
+      "valueInteger": 172
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2843,7 +2858,7 @@
       "valueString": "define function \"All Performing Practitioners Found\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  IsTrue(\n    \"Performing Practitioner IDs from ServiceRequest\"(requestItem)\n      included in ((\"Performing Practitioners from Provider\"(requestItem)) Practitioner return Practitioner.id.value)\n  )"
     }, {
       "url": "displaySequence",
-      "valueInteger": 172
+      "valueInteger": 173
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2858,7 +2873,7 @@
       "valueString": "define function \"Performing Practitioner IDs from ServiceRequest\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  (\n    (\"Performing PractitionerRoles from ServiceRequest\"(requestItem)) PerformerPractitionerRole\n      return Last(Split(PerformerPractitionerRole.practitioner.reference.value, '/'))\n  )\n  union\n  (\n    (Ctx.GetPerformer(requestItem)) PerformerPractitioner\n      return if (PositionOf('Practitioner/', PerformerPractitioner.reference) >= 0)\n        then Last(Split(PerformerPractitioner.reference.value, '/'))\n        else null\n  ) item where not IsNull(item)"
     }, {
       "url": "displaySequence",
-      "valueInteger": 173
+      "valueInteger": 174
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2873,7 +2888,7 @@
       "valueString": "define function \"Requesting PractitionerRoles from ServiceRequest Output\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  (\"Requesting PractitionerRoles from ServiceRequest\"(requestItem)) RequesterPractitionerRole\n    return RequesterPractitionerRole.practitioner.reference.value"
     }, {
       "url": "displaySequence",
-      "valueInteger": 174
+      "valueInteger": 175
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2888,7 +2903,7 @@
       "valueString": "define function \"Requesting Practitioners from Provider NPI included in Requesting Practitioners from Payor NPI\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  (\"Requesting Practitioners from Provider\"(requestItem)).npi() // X\n    included in (\"Requesting Practitioners from Payor\"(requestItem)).npi()"
     }, {
       "url": "displaySequence",
-      "valueInteger": 175
+      "valueInteger": 176
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2903,7 +2918,7 @@
       "valueString": "define function \"Detail Qualification\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):\n  if requestItem is FHIR.CommunicationRequest then \n    if RH.\"ReturnBillingExtensionValueFor\"(requestItem) is not null then\n      'Order is covered. No prior auth is required for: ' + FHIRHelpers.ToString((First(RH.\"ReturnBillingExtensionValueFor\"(requestItem).coding)).display)\n    else \n      'Order is covered. No prior auth is required for: ' + FHIRHelpers.ToString((First(Ctx.GetCode(requestItem).coding)).display)\n  else\n    'Order is covered. No prior auth is required for: ' + FHIRHelpers.ToString((First(Ctx.GetCode(requestItem).coding)).display)"
     }, {
       "url": "displaySequence",
-      "valueInteger": 176
+      "valueInteger": 177
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2918,7 +2933,7 @@
       "valueString": "// CRD-6 \ndefine function \"Qualification-NotFound\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):\n  Coalesce(\n    FHIRHelpers.ToString(First((Ctx.GetCode(requestItem)).coding).display),\n    'The requested item'\n  ) + ' is not a recognized procedure electronically. Please contact the payer.'"
     }, {
       "url": "displaySequence",
-      "valueInteger": 177
+      "valueInteger": 178
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2933,7 +2948,7 @@
       "valueString": "// CRD-5\ndefine function \"Qualification\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest,FHIR.Appointment, FHIR.Task>):\n  Coalesce(\n    'Prior authorization is required for ' + FHIRHelpers.ToString(First((Ctx.GetCode(requestItem)).coding).display),\n    'Prior authorization is required for this procedure or medication.'\n  )"
     }, {
       "url": "displaySequence",
-      "valueInteger": 178
+      "valueInteger": 179
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2948,7 +2963,7 @@
       "valueString": "// CRD-8_1\ndefine function \"DomainResource is Empty\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):\n  IsNull(requestItem)"
     }, {
       "url": "displaySequence",
-      "valueInteger": 179
+      "valueInteger": 180
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2963,7 +2978,7 @@
       "valueString": "// CRD-8_3\ndefine function \"Received Provider Data Cannot be Processed\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):\n  Ctx.GetResourceType(requestItem) in Ctx.\"UnsupportedResourceTypes\""
     }, {
       "url": "displaySequence",
-      "valueInteger": 180
+      "valueInteger": 181
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2978,7 +2993,7 @@
       "valueString": "// if GetResourceType(requestItem) = 'ServiceRequest Resource' \n  //   then 'ServiceRequest/' + requestItem.id.value\n  // else if GetResourceType(requestItem) = 'NutritionOrder Resource'\n  //   then 'NutritionOrder/' + requestItem.id.value\n  // else if GetResourceType(requestItem) = 'DeviceRequest Resource'\n  //   then 'DeviceRequest/' + requestItem.id.value\n  // else if GetResourceType(requestItem) = 'VisionPrescription Resource'\n  //   then 'VisionPrescription/' + requestItem.id.value\n  // else if GetResourceType(requestItem) = 'MedicationRequest Resource'\n  //   then 'MedicationRequest/' + requestItem.id.value\n  // else if GetResourceType(requestItem) = 'CommunicationRequest Resource'\n  //   then 'CommunicationRequest/' + requestItem.id.value\n  // else 'UnknownResource'\n\ndefine function GetResourceType(r Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):\n// returns System.String:\n  if (r is FHIR.ServiceRequest) then\n    'ServiceRequest Resource'\n  else if (r is FHIR.NutritionOrder) then\n    'NutritionOrder Resource'\n  else if (r is FHIR.DeviceRequest) then\n    'DeviceRequest Resource'\n  else if (r is FHIR.VisionPrescription) then\n    'VisionPrescription Resource'\n  else if (r is FHIR.MedicationRequest) then\n    'MedicationRequest Resource'\n  else if (r is FHIR.CommunicationRequest) then\n    'CommunicationRequest Resource'\n  else if (r is FHIR.Appointment) then\n    'Appointment Resource'\n  else if (r is FHIR.Task) then \n    'Task Resource'\n  else\n    'UnknownResourceType'"
     }, {
       "url": "displaySequence",
-      "valueInteger": 181
+      "valueInteger": 182
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -2993,7 +3008,7 @@
       "valueString": "define function ToDate(value date): value.value"
     }, {
       "url": "displaySequence",
-      "valueInteger": 182
+      "valueInteger": 183
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -3008,7 +3023,7 @@
       "valueString": "define function \"Not ProviderNpiMatch\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.CommunicationRequest, FHIR.VisionPrescription, FHIR.Appointment, FHIR.Task>):\n  not (\"Is ProviderNpiMatch\"(requestItem))"
     }, {
       "url": "displaySequence",
-      "valueInteger": 183
+      "valueInteger": 184
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -3023,7 +3038,7 @@
       "valueString": "define function GetCrdResultCommunicationRequest(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):\n  \"CRD Matrix\"(requestItem).\"CRD-7\""
     }, {
       "url": "displaySequence",
-      "valueInteger": 184
+      "valueInteger": 185
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -3038,7 +3053,7 @@
       "valueString": "define function \"Is Routine\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest,FHIR.Appointment, FHIR.Task>):\n  Ctx.GetCode(requestItem) is not null\n    and exists ((Ctx.GetCode(requestItem).coding) c \n      where c in \"Routine Procedure Valueset\"\n    )"
     }, {
       "url": "displaySequence",
-      "valueInteger": 185
+      "valueInteger": 186
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -3053,7 +3068,7 @@
       "valueString": "define function GetCrdResultAppointment(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):\n  if exists (requestItem.basedOn) then \n    if (\n      PriorAuthList.\"Is OnPriorAuthList\"(requestItem)\n      or exists ((Ctx.GetCode(requestItem).coding) c\n        where c in \"Sleep Study Procedure\"\n      )\n    ) then \n      \"CRD Matrix\"(requestItem).\"CRD-5\"\n    else if Routine.\"Is Routine\"(requestItem) then \n      \"CRD Matrix\"(requestItem).\"CRD-7\"\n    else \n      \"CRD Matrix\"(requestItem).\"CRD-6\"  \n  // else if exists (requestItem.serviceType) then \n    // if (\n    //   PriorAuthList.\"Is OnPriorAuthList\"(requestItem)\n    //   or exists ((Ctx.GetCode(requestItem).coding) c\n    //     where c in \"Sleep Study Procedure\"\n    //   )\n    // ) then\n    //   \"CRD Matrix\"(requestItem).\"CRD-5\"\n    // else if Routine.\"Is Routine\"(requestItem) then \n    //   \"CRD Matrix\"(requestItem).\"CRD-7\"\n    // else \n    //   \"CRD Matrix\"(requestItem).\"CRD-6\"\n  else \n    // \"CRD Matrix\"(requestItem).\"CRD-9\"\n    // \"CRD Matrix\"(requestItem).\"CRD-UnexpectedError\"\n    \"CRD Matrix\"(requestItem).\"CRD-7\""
     }, {
       "url": "displaySequence",
-      "valueInteger": 186
+      "valueInteger": 187
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -3068,7 +3083,7 @@
       "valueString": "define function \"Is OnPriorAuthList\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):\n  Ctx.GetCode(requestItem) is not null\n    and exists ((Ctx.GetCode(requestItem).coding) c \n      where c in \"Prior Auth Required for Procedure Valueset\"\n      or c in \"Prior Auth Required for Procedure Grouper\"\n    )"
     }, {
       "url": "displaySequence",
-      "valueInteger": 187
+      "valueInteger": 188
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -3083,7 +3098,7 @@
       "valueString": "define function GetCrdResultMedicationRequest(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):\n  if RH.BillingOptionExtensionPresent(requestItem) then \n    if (PriorAuthList.\"Is OnPriorAuthList\"(requestItem)\n      or exists ((Ctx.GetCode(requestItem).coding) c \n        where c in \"Sleep Study Procedure\"\n      )\n    ) then\n      \"CRD Matrix\"(requestItem).\"CRD-5\"\n    else if (Routine.\"Is Routine\"(requestItem)) then \n      \"CRD Matrix\"(requestItem).\"CRD-7\"\n    else \n      \"CRD Matrix\"(requestItem).\"CRD-6\"\n  else if (((requestItem.medication as FHIR.CodeableConcept) is not null) or ((requestItem.medication as FHIR.Reference) is not null)) then\n    if (PriorAuthList.\"Is OnPriorAuthList\"(requestItem)\n      or exists ((Ctx.GetCode(requestItem).coding) c \n        where c in \"Sleep Study Procedure\"\n      )\n    ) then\n        if not exists (OrderLOBMatch.\"Matching Organizations by Name\") \n        or OrderLOBMatch.\"Matching Organizations by Name\" is null then \n          \"CRD Matrix\"(requestItem).\"CRD-3_2\"\n        else \n          \"CRD Matrix\"(requestItem).\"CRD-5\"\n    else if (\n      PriorAuthList.\"Not OnPriorAuthList\"(requestItem)\n      or exists ((Ctx.GetCode(requestItem).coding) c \n        where not (c in \"Sleep Study Procedure\")\n      )\n    ) then \n      \"CRD Matrix\"(requestItem).\"CRD-6\"\n          // if not exists (OrderLOBMatch.\"Matching Organizations by Name\") \n          // or OrderLOBMatch.\"Matching Organizations by Name\" is null then \n          //   \"CRD Matrix\"(requestItem).\"CRD-3_2\"\n          // else \"CRD Matrix\"(requestItem).\"CRD-6\"\n    else if (Routine.\"Is Routine\"(requestItem)) then \n      \"CRD Matrix\"(requestItem).\"CRD-7\"\n    else \n      \"CRD Matrix\"(requestItem).\"CRD-6\"\n  else \n    \"CRD Matrix\"(requestItem).\"CRD-6\""
     }, {
       "url": "displaySequence",
-      "valueInteger": 188
+      "valueInteger": 189
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -3098,7 +3113,7 @@
       "valueString": "define function BillingOptionExtensionPresent(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>)\nreturns System.Boolean:\n  if requestItem is FHIR.MedicationRequest then \n    ((requestItem as FHIR.MedicationRequest).medication) is FHIR.CodeableConcept\n    and hasBillingExtension(((requestItem as FHIR.MedicationRequest).medication as FHIR.CodeableConcept).extension)\n  else if requestItem is FHIR.VisionPrescription then \n    exists (((requestItem as FHIR.VisionPrescription).lensSpecification) LS \n      where hasBillingExtension(LS.extension)\n    )\n  else if requestItem is FHIR.ServiceRequest then \n    hasBillingExtension((requestItem as FHIR.ServiceRequest).extension)\n  else if requestItem is FHIR.NutritionOrder then \n    hasBillingExtension((requestItem as FHIR.NutritionOrder).oralDiet.extension)\n    or hasBillingExtension((requestItem as FHIR.NutritionOrder).enteralFormula.extension)\n    or exists (\n      ((requestItem as FHIR.NutritionOrder).supplement) S\n        where hasBillingExtension(S.extension)\n    )\n  else if requestItem is FHIR.DeviceRequest then\n    hasBillingExtension((requestItem as FHIR.DeviceRequest).extension)\n  else if requestItem is FHIR.CommunicationRequest then \n    hasBillingExtension((requestItem as FHIR.CommunicationRequest).extension)\n    or exists (((requestItem as FHIR.CommunicationRequest).payload) P\n      where hasBillingExtension(P.extension)\n    )\n  else if requestItem is FHIR.Appointment then \n    hasBillingExtension((requestItem as FHIR.Appointment).extension)\n  else if requestItem is FHIR.Task then \n    hasBillingExtension((requestItem as FHIR.Task).extension)\n    or exists (((requestItem as FHIR.Task).input) I\n      where hasBillingExtension(I.extension)\n    )\n  else if requestItem is FHIR.CommunicationRequest then \n    exists (((requestItem as FHIR.CommunicationRequest).payload) P\n      where hasBillingExtension(P.extension)\n    )\n  else false"
     }, {
       "url": "displaySequence",
-      "valueInteger": 189
+      "valueInteger": 190
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -3113,7 +3128,7 @@
       "valueString": "define function hasBillingExtension(exts List<FHIR.Extension>) \nreturns System.Boolean:\n  BillingExtensionValue(exts) is not null"
     }, {
       "url": "displaySequence",
-      "valueInteger": 190
+      "valueInteger": 191
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -3128,7 +3143,7 @@
       "valueString": "define function \"Not OnPriorAuthList\"(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):\n  not ((\"Is OnPriorAuthList\"(requestItem)))"
     }, {
       "url": "displaySequence",
-      "valueInteger": 191
+      "valueInteger": 192
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -3143,7 +3158,7 @@
       "valueString": "// \"CRD Matrix\"(requestItem).\"CRD-UnexpectedError\"\n\ndefine function GetCrdResultOther(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):\n  if (PriorAuthList.\"Is OnPriorAuthList\"(requestItem)) then\n    if not exists (OrderLOBMatch.\"Matching Organizations by Name\") \n    or OrderLOBMatch.\"Matching Organizations by Name\" is null then \n      \"CRD Matrix\"(requestItem).\"CRD-3_2\"\n    else \"CRD Matrix\"(requestItem).\"CRD-5\"\n  else if (PriorAuthList.\"Not OnPriorAuthList\"(requestItem)) then\n    \"CRD Matrix\"(requestItem).\"CRD-6\"\n  else\n    \"CRD Matrix\"(requestItem).\"CRD-UnexpectedError\""
     }, {
       "url": "displaySequence",
-      "valueInteger": 192
+      "valueInteger": 193
     } ]
   }, {
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
@@ -3158,7 +3173,7 @@
       "valueString": "define function TaskReferencesDispatchedOrder(T FHIR.Task):\n  exists ((\"dispatchedOrders\") D\n    where \n      (T.focus is not null \n        and Last(Split(FHIRHelpers.ToString(T.focus.reference), '/')) = Last(Split(D, '/'))\n      )\n      or exists ((T.basedOn) B \n        where Last(Split(FHIRHelpers.ToString(B.reference), '/')) = Last(Split(D, '/'))\n      )\n  )"
     }, {
       "url": "displaySequence",
-      "valueInteger": 193
+      "valueInteger": 194
     } ]
   }, {
     "id": "effective-data-requirements",
@@ -3181,7 +3196,7 @@
   },
   "status": "draft",
   "experimental": true,
-  "date": "2026-12-04T10:46:45-06:00",
+  "date": "2026-12-16T10:25:17-06:00",
   "publisher": "Smile Digital Health",
   "description": "Description for ASLPCrd-MultipleRequest",
   "useContext": [ {
