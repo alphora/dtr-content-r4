@@ -295,8 +295,7 @@ define function GetCrdResultMedicationRequest(requestItem Choice<FHIR.NutritionO
         where c in "Sleep Study Procedure"
       )
     ) then
-        if not exists (OrderLOBMatch."Matching Organizations by Name") 
-        or OrderLOBMatch."Matching Organizations by Name" is null then 
+        if (OrderLOBMatch."Not OrderLOBMatch") then 
           "CRD Matrix"(requestItem)."CRD-3_2"
         else 
           "CRD Matrix"(requestItem)."CRD-5"
@@ -307,10 +306,6 @@ define function GetCrdResultMedicationRequest(requestItem Choice<FHIR.NutritionO
       )
     ) then 
       "CRD Matrix"(requestItem)."CRD-6"
-          // if not exists (OrderLOBMatch."Matching Organizations by Name") 
-          // or OrderLOBMatch."Matching Organizations by Name" is null then 
-          //   "CRD Matrix"(requestItem)."CRD-3_2"
-          // else "CRD Matrix"(requestItem)."CRD-6"
     else if (Routine."Is Routine"(requestItem)) then 
       "CRD Matrix"(requestItem)."CRD-7"
     else 
@@ -321,8 +316,7 @@ define function GetCrdResultMedicationRequest(requestItem Choice<FHIR.NutritionO
 
 define function GetCrdResultOther(requestItem Choice<FHIR.NutritionOrder, FHIR.ServiceRequest, FHIR.DeviceRequest, FHIR.MedicationRequest, FHIR.VisionPrescription, FHIR.CommunicationRequest, FHIR.Appointment, FHIR.Task>):
   if (PriorAuthList."Is OnPriorAuthList"(requestItem)) then
-    if not exists (OrderLOBMatch."Matching Organizations by Name") 
-    or OrderLOBMatch."Matching Organizations by Name" is null then 
+    if (OrderLOBMatch."Not OrderLOBMatch") then 
       "CRD Matrix"(requestItem)."CRD-3_2"
     else "CRD Matrix"(requestItem)."CRD-5"
   else if (PriorAuthList."Not OnPriorAuthList"(requestItem)) then
