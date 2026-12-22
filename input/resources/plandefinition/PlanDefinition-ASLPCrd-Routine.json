@@ -844,7 +844,7 @@
       "valueString": "ExtensionPriorAuthNeeded"
     }, {
       "url": "statement",
-      "valueString": "define function ExtensionPriorAuthNeeded(coverageIdValue System.String, coveredValue System.String, priorAuthRequiredValue System.String, coverageAssertionIdValue System.String, requestRefString System.String, serviceRequestCode System.Code, detailCodeValue System.String, detailTextValue System.String, qualificationValue System.String, warningOrInfoValue System.String)\nreturns FHIR.Extension:\n  FHIR.Extension {\n    \"url\": FHIR.uri { \"value\": 'http://hl7.org/fhir/us/davinci-crd/StructureDefinition/ext-coverage-information' },\n    \"extension\": (Flatten({ \n      // payer coverage\n      { \"CoverageExtension\"(coverageIdValue) },\n\n      // expiry date after which assertion is no longer valid \n      { \"ExpiryDateExtension\"(coverageIdValue) },\n\n      // 'covered', 'not-covered', or 'conditional' (https://build.fhir.org/ig/HL7/davinci-crd/ValueSet-coverageInfo.html)\n      { \"CoveredExtension\"(coveredValue) },\n\n      // 'auth-needed', 'no-auth', or 'conditional' (https://build.fhir.org/ig/HL7/davinci-crd/ValueSet-coveragePaDetail.html)\n      { \"PriorAuthNeededExtension\"(priorAuthRequiredValue) },\n\n      // system generated id\n      { \"CoverageAssertionIdExtension\"(coverageAssertionIdValue) },\n\n      // today's date\n      { \"TodaysDateExtension\"() },\n\n      // may be omitted if no matching ValueSet code exists\n      { \"ReasonExtension\"(qualificationValue, serviceRequestCode) },\n\n      // Required to be populated whenever one or more of covered, pa-needed, or doc-needed is set to conditional\n      \"InfoNeeded\"(detailTextValue, qualificationValue),\n\n      // service request id\n      { \"DependencyExtension\"(requestRefString) },\n\n      // detail code, warning or info, and qualification\n      // mandatory category for classification of coverage guidance items\n      { \"DetailExtension\"(detailCodeValue, detailTextValue, qualificationValue, warningOrInfoValue) },\n\n      // Indicates the service or procedure code under evaluation\n      { \"BillingCode\"(serviceRequestCode, requestRefString) },\n\n      // Always 'admin' and 'clinical'\n      // 'admin', 'clinical', 'both', or 'conditional' (https://hl7.org/fhir/us/davinci-crd/ValueSet-AdditionalDocumentation.html)\n      // \"DocNeeded\"('admin'),\n      // \"DocNeeded\"('clinical'),\n      \"DocNeeded\"(priorAuthRequiredValue),\n\n      // Purpose of requested documentation\n      { \"DocPurpose\"(priorAuthRequiredValue) },\n\n      // questionnaire canonical extension based on the service request code\n      // requires a valueset per canonical questionnaire\n      { \"QuestionnaireExtension\"(priorAuthRequiredValue, serviceRequestCode, requestRefString) }\n\n    })) Ext \n      where Ext is not null\n  }"
+      "valueString": "define function ExtensionPriorAuthNeeded(coverageIdValue System.String, coveredValue System.String, priorAuthRequiredValue System.String, coverageAssertionIdValue System.String, requestRefString System.String, serviceRequestCode System.Code, detailCodeValue System.String, detailTextValue System.String, qualificationValue System.String, warningOrInfoValue System.String)\nreturns FHIR.Extension:\n  FHIR.Extension {\n    \"url\": FHIR.uri { \"value\": 'http://hl7.org/fhir/us/davinci-crd/StructureDefinition/ext-coverage-information' },\n    \"extension\": (Flatten({ \n      // payer coverage\n      { \"CoverageExtension\"(coverageIdValue) },\n\n      // expiry date after which assertion is no longer valid \n      { \"ExpiryDateExtension\"(coverageIdValue) },\n\n      // 'covered', 'not-covered', or 'conditional' (https://build.fhir.org/ig/HL7/davinci-crd/ValueSet-coverageInfo.html)\n      { \"CoveredExtension\"(coveredValue) },\n\n      // 'auth-needed', 'no-auth', or 'conditional' (https://build.fhir.org/ig/HL7/davinci-crd/ValueSet-coveragePaDetail.html)\n      { \"PriorAuthNeededExtension\"(priorAuthRequiredValue) },\n\n      // system generated id\n      { \"CoverageAssertionIdExtension\"(coverageAssertionIdValue) },\n\n      // today's date\n      { \"TodaysDateExtension\"() },\n\n      // may be omitted if no matching ValueSet code exists\n      { \"ReasonExtension\"(qualificationValue, serviceRequestCode) },\n\n      // Required to be populated whenever one or more of covered, pa-needed, or doc-needed is set to conditional\n      \"InfoNeeded\"(detailTextValue, qualificationValue),\n\n      // service request id\n      { \"DependencyExtension\"(requestRefString) },\n\n      // detail code, warning or info, and qualification\n      // mandatory category for classification of coverage guidance items\n      { \"DetailExtension\"(detailCodeValue, detailTextValue, qualificationValue, warningOrInfoValue) },\n\n      // Indicates the service or procedure code under evaluation\n      { \"BillingCode\"(serviceRequestCode, requestRefString) },\n\n      // Always 'admin' and 'clinical'\n      // 'admin', 'clinical', 'both', or 'conditional' (https://hl7.org/fhir/us/davinci-crd/ValueSet-AdditionalDocumentation.html)\n      // \"DocNeeded\"('admin'),\n      // \"DocNeeded\"('clinical'),\n      \"DocNeeded\"(priorAuthRequiredValue),\n\n      // Purpose of requested documentation\n      { \"DocPurpose\"(priorAuthRequiredValue) },\n\n      // questionnaire canonical extension based on the service request code\n      // requires a valueset per canonical questionnaire\n       \"QuestionnaireExtensionList\"(priorAuthRequiredValue, serviceRequestCode, requestRefString) \n\n    })) Ext \n      where Ext is not null\n  }"
     }, {
       "url": "displaySequence",
       "valueInteger": 44
@@ -1276,10 +1276,25 @@
       "valueString": "CrdExtendedCoverageInfo"
     }, {
       "url": "name",
+      "valueString": "QuestionnaireExtensionList"
+    }, {
+      "url": "statement",
+      "valueString": "define function \"QuestionnaireExtensionList\"(priorAuthRequiredValue System.String, procedureCode System.Code, requestRefString System.String)\nreturns List<FHIR.Extension>:\n  if requestRefString is not null and StartsWith(requestRefString, 'CommunicationRequest/') then\n    {} as List<FHIR.Extension>\n  else\n    { \"QuestionnaireExtension\"(priorAuthRequiredValue, procedureCode, requestRefString) }"
+    }, {
+      "url": "displaySequence",
+      "valueInteger": 73
+    } ]
+  }, {
+    "url": "http://hl7.org/fhir/StructureDefinition/cqf-logicDefinition",
+    "extension": [ {
+      "url": "libraryName",
+      "valueString": "CrdExtendedCoverageInfo"
+    }, {
+      "url": "name",
       "valueString": "QuestionnaireExtension"
     }, {
       "url": "statement",
-      "valueString": "define function \"QuestionnaireExtension\"(priorAuthRequiredValue System.String, procedureCode System.Code, requestRefString System.String)\nreturns FHIR.Extension:\n  FHIR.Extension {\n    \"url\": FHIR.uri { \"value\": 'questionnaire' },\n    \"value\": FHIR.canonical {\n      \"value\":\n        case\n          when StartsWith(requestRefString, 'CommunicationRequest/') then\n            'http://example.org/fhir/PlanDefinition/not-applicable' \n          else if priorAuthRequiredValue in { 'auth-needed', 'conditional' } then\n            Coalesce(\n              QuestionnaireRouter.GetAdaptiveQuestionnairePlanDefinition(procedureCode),\n              'http://example.org/fhir/PlanDefinition/questionnaire-not-found'\n            )\n          else \n            'http://example.org/fhir/PlanDefinition/not-applicable'\n        end\n    }\n  }"
+      "valueString": "define function \"QuestionnaireExtension\"(priorAuthRequiredValue System.String, procedureCode System.Code, requestRefString System.String)\nreturns FHIR.Extension:\n  FHIR.Extension {\n    \"url\": FHIR.uri { \"value\": 'questionnaire' },\n    \"value\": FHIR.canonical {\n      \"value\":\n        if priorAuthRequiredValue in { 'auth-needed', 'conditional' } then\n          Coalesce(\n            QuestionnaireRouter.GetAdaptiveQuestionnairePlanDefinition(procedureCode),\n            'http://example.org/fhir/PlanDefinition/questionnaire-not-found'\n          )\n        else \n          'http://example.org/fhir/PlanDefinition/not-applicable'\n    }\n  }"
     }, {
       "url": "displaySequence",
       "valueInteger": 73
@@ -1380,7 +1395,7 @@
   },
   "status": "draft",
   "experimental": true,
-  "date": "2026-12-11T10:41:29-06:00",
+  "date": "2026-12-16T10:25:17-06:00",
   "publisher": "Smile Digital Health",
   "description": "Description for ASLPCrd-Routine",
   "useContext": [ {

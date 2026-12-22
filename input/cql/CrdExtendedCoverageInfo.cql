@@ -95,7 +95,7 @@ returns FHIR.Extension:
 
       // questionnaire canonical extension based on the service request code
       // requires a valueset per canonical questionnaire
-      { "QuestionnaireExtension"(priorAuthRequiredValue, serviceRequestCode, requestRefString) }
+       "QuestionnaireExtensionList"(priorAuthRequiredValue, serviceRequestCode, requestRefString) 
 
     })) Ext 
       where Ext is not null
@@ -273,23 +273,26 @@ returns List<FHIR.Extension>:
     "InfoNeededNullValues" V 
     return "InfoNeededExtension"(V)
 
+define function "QuestionnaireExtensionList"(priorAuthRequiredValue System.String, procedureCode System.Code, requestRefString System.String)
+returns List<FHIR.Extension>:
+  if requestRefString is not null and StartsWith(requestRefString, 'CommunicationRequest/') then
+    {} as List<FHIR.Extension>
+  else
+    { "QuestionnaireExtension"(priorAuthRequiredValue, procedureCode, requestRefString) }
+
 define function "QuestionnaireExtension"(priorAuthRequiredValue System.String, procedureCode System.Code, requestRefString System.String)
 returns FHIR.Extension:
   FHIR.Extension {
     "url": FHIR.uri { "value": 'questionnaire' },
     "value": FHIR.canonical {
       "value":
-        case
-          when StartsWith(requestRefString, 'CommunicationRequest/') then
-            'http://example.org/fhir/PlanDefinition/not-applicable' 
-          else if priorAuthRequiredValue in { 'auth-needed', 'conditional' } then
-            Coalesce(
-              QuestionnaireRouter.GetAdaptiveQuestionnairePlanDefinition(procedureCode),
-              'http://example.org/fhir/PlanDefinition/questionnaire-not-found'
-            )
-          else 
-            'http://example.org/fhir/PlanDefinition/not-applicable'
-        end
+        if priorAuthRequiredValue in { 'auth-needed', 'conditional' } then
+          Coalesce(
+            QuestionnaireRouter.GetAdaptiveQuestionnairePlanDefinition(procedureCode),
+            'http://example.org/fhir/PlanDefinition/questionnaire-not-found'
+          )
+        else 
+          'http://example.org/fhir/PlanDefinition/not-applicable'
     }
   }
 
