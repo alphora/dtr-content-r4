@@ -25,8 +25,8 @@ define "Detail Text":
   'Line Of Business Mismatch'
 
 // CRD-3_2
-// define "Detail Debugging":
-//   '"Is OrderLOBMatch"=' + Ctx.NewLine + ToString("Is OrderLOBMatch")  + Ctx.NewLine +
+define "Detail Debugging":
+  '"Is OrderLOBMatch"=' + Ctx.NewLine + ToString("Is OrderLOBMatch")  + Ctx.NewLine
 //   '  - "Matching Organizations by Name".npi()=' + Ctx.NewLine + Combine("Matching Organizations by Name".npi(), ',')  + Ctx.NewLine +
 //   '  - "Provider References by Coverage.payor"=' + Ctx.NewLine + Combine("Provider References by Coverage.payor", ',')  + Ctx.NewLine +
 //   '  - "Provider Organizations by Coverage.payor".npi()=' + Ctx.NewLine + Combine("Provider Organizations by Coverage.payor".npi(), ',')  + Ctx.NewLine +
